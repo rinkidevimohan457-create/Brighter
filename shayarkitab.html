@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shayarkitab</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #fff5f5; margin:0; padding:0; }
+  .container { max-width: 800px; margin: auto; padding: 20px; }
+  h1 { text-align: center; color: #e11d48; }
+  .search { width: 100%; padding: 10px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #ccc; }
+  .categories { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .category-btn { padding: 8px 12px; border: none; border-radius: 20px; cursor: pointer; background: #f3f4f6; }
+  .category-btn.active { background: #e11d48; color: white; }
+  .shayari-card { background: white; padding: 15px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  .shayari-title { color: #e11d48; font-weight: bold; margin-bottom: 8px; }
+  .buttons { margin-top: 10px; }
+  .buttons button { padding: 6px 10px; margin-right: 5px; border: none; border-radius: 8px; cursor: pointer; background: #f3f4f6; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Shayarkitab</h1>
+<input type="text" id="search" class="search" placeholder="Search shayari..." onkeyup="filterShayari()">
+<div class="categories" id="categories"></div>
+<div id="shayariList"></div>
+<footer style="text-align:center; margin-top:30px; color:#888;">© 2025 Shayarkitab</footer>
+</div><script>
+const shayari = [
+  // LOVE
+  {category:'Love', title:'Mohabbat', text:'दिल की किताब में गुलाब उनका था,\nरात की नींद में ख्वाब उनका था।'},
+  {category:'Love', title:'Ishq', text:'इश्क़ वो नहीं जो दुनिया को दिखाया जाए,\nइश्क़ वो है जो दिल से निभाया जाए।'},
+  {category:'Love', title:'Pyaar', text:'प्यार शब्दों का मोहताज नहीं होता,\nये वो एहसास है जो खुद बोलता है।'},
+  {category:'Love', title:'Deewangi', text:'तुम्हारी एक मुस्कान ही काफी है,\nमेरे हर दर्द को मिटाने के लिए।'},
+  {category:'Love', title:'Ehsaas', text:'दिल जब किसी को चाहे,\nतो वजह नहीं देखता।'},
+  // SAD
+  {category:'Sad', title:'Dard', text:'कुछ दर्द ऐसे होते हैं जो बताए नहीं जाते।'},
+  {category:'Sad', title:'Judai', text:'जुदाई का आलम भी अजीब होता है,\nआंखों में आंसू और दिल में सब्र होता है।'},
+  {category:'Sad', title:'Tanhai', text:'तन्हाई अक्सर वही लोग महसूस करते हैं,\nजो भीड़ में भी अकेले होते हैं।'},
+  {category:'Sad', title:'Khamoshi', text:'खामोशी भी बहुत कुछ कह जाती है।'},
+  {category:'Sad', title:'Aansu', text:'आँसू वही समझता है,\nजिसने दर्द सहा हो।'},
+  // LIFE
+  {category:'Life', title:'Zindagi', text:'ज़िंदगी हर रोज़ एक नया सबक देती है।'},
+  {category:'Life', title:'Safar', text:'ज़िंदगी एक सफ़र है, जनाब,\nजो मुस्कुरा कर चल दिया वही आगे बढ़ा।'},
+  {category:'Life', title:'Waqt', text:'वक़्त सब सिखा देता है,\nबस गुजर जाने देना पड़ता है।'},
+  {category:'Life', title:'Hausla', text:'हौसला रखो,\nअंधेरा भी खत्म होगा।'},
+  {category:'Life', title:'Sach', text:'सच कड़वा होता है,\nपर मजबूत बनाता है।'},
+  // ATTITUDE
+  {category:'Attitude', title:'Andaaz', text:'हमारे अंदाज़ थोड़े अलग हैं,\nक्योंकि हम उम्मीदों से नहीं खुद से चलते हैं।'},
+  {category:'Attitude', title:'Style', text:'शोर मचाने से नाम नहीं बनता,\nकाम ऐसा करो कि खामोशी बोले।'},
+  {category:'Attitude', title:'Self', text:'खुद पर भरोसा रखो,\nलोग तो हालात देखकर बदल जाते हैं।'},
+  {category:'Attitude', title:'Level', text:'हम वही करते हैं जो सही लगता है।'},
+  {category:'Attitude', title:'Soch', text:'सोच बड़ी रखो,\nनाम अपने आप बन जाएगा।'},
+  // FRIENDSHIP
+  {category:'Friendship', title:'Dosti', text:'सच्ची दोस्ती वही है,\nजो बुरे वक्त में भी साथ दे।'},
+  {category:'Friendship', title:'Yaar', text:'यार वो नहीं जो साथ घूमे,\nयार वो है जो साथ खड़ा रहे।'},
+  {category:'Friendship', title:'Saath', text:'दोस्ती नाम है उस रिश्ते का,\nजिसमें कोई मतलब नहीं होता।'},
+  {category:'Friendship', title:'Bharosa', text:'भरोसा दोस्ती की जान है।'},
+  {category:'Friendship', title:'Rishta', text:'दोस्ती दिल से होती है,\nहिसाब किताब से नहीं।'}
+  // Add more shayari to reach 200+ here
+];
+
+const categories = ['All','Love','Sad','Life','Attitude','Friendship'];
+let currentCategory='All';
+
+function renderCategories(){
+  const container=document.getElementById('categories');
+  container.innerHTML='';
+  categories.forEach(cat=>{
+    const btn=document.createElement('button');
+    btn.className='category-btn'+(currentCategory===cat?' active':'');
+    btn.innerText=cat;
+    btn.onclick=()=>{currentCategory=cat; renderShayari(); renderCategories();};
+    container.appendChild(btn);
+  });
+}
+
+function renderShayari(){
+  const list=document.getElementById('shayariList');
+  list.innerHTML='';
+  const searchValue=document.getElementById('search').value.toLowerCase();
+  const filtered=shayari.filter(s=>(currentCategory==='All'||s.category===currentCategory)&&(s.text.toLowerCase().includes(searchValue)||s.title.toLowerCase().includes(searchValue)));
+  filtered.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='shayari-card';
+    const title=document.createElement('div');
+    title.className='shayari-title';
+    title.innerText=item.title;
+    const text=document.createElement('div');
+    text.innerText=item.text;
+    const btnDiv=document.createElement('div');
+    btnDiv.className='buttons';
+    const copyBtn=document.createElement('button');
+    copyBtn.innerText='Copy';
+    copyBtn.onclick=()=>{navigator.clipboard.writeText(item.text); alert('Shayari copied! ✨');};
+    const shareBtn=document.createElement('button');
+    shareBtn.innerText='Share';
+    shareBtn.onclick=()=>{if(navigator.share){navigator.share({text:item.text});}else{alert('Share not supported');}};
+    btnDiv.appendChild(copyBtn);
+    btnDiv.appendChild(shareBtn);
+    card.appendChild(title);
+    card.appendChild(text);
+    card.appendChild(btnDiv);
+    list.appendChild(card);
+  });
+}
+
+function filterShayari(){renderShayari();}
+
+renderCategories();
+renderShayari();
+</script></body>
+</html><!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shayarkitab</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #fff5f5; margin:0; padding:0; }
+  .container { max-width: 800px; margin: auto; padding: 20px; }
+  h1 { text-align: center; color: #e11d48; }
+  .search { width: 100%; padding: 10px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #ccc; }
+  .categories { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .category-btn { padding: 8px 12px; border: none; border-radius: 20px; cursor: pointer; background: #f3f4f6; }
+  .category-btn.active { background: #e11d48; color: white; }
+  .shayari-card { background: white; padding: 15px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  .shayari-title { color: #e11d48; font-weight: bold; margin-bottom: 8px; }
+  .buttons { margin-top: 10px; }
+  .buttons button { padding: 6px 10px; margin-right: 5px; border: none; border-radius: 8px; cursor: pointer; background: #f3f4f6; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Shayarkitab</h1>
+<input type="text" id="search" class="search" placeholder="Search shayari..." onkeyup="filterShayari()">
+<div class="categories" id="categories"></div>
+<div id="shayariList"></div>
+<footer style="text-align:center; margin-top:30px; color:#888;">© 2025 Shayarkitab</footer>
+</div><script>
+const shayari = [
+  // LOVE
+  {category:'Love', title:'Mohabbat', text:'दिल की किताब में गुलाब उनका था,\nरात की नींद में ख्वाब उनका था।'},
+  {category:'Love', title:'Ishq', text:'इश्क़ वो नहीं जो दुनिया को दिखाया जाए,\nइश्क़ वो है जो दिल से निभाया जाए।'},
+  {category:'Love', title:'Pyaar', text:'प्यार शब्दों का मोहताज नहीं होता,\nये वो एहसास है जो खुद बोलता है।'},
+  {category:'Love', title:'Deewangi', text:'तुम्हारी एक मुस्कान ही काफी है,\nमेरे हर दर्द को मिटाने के लिए।'},
+  {category:'Love', title:'Ehsaas', text:'दिल जब किसी को चाहे,\nतो वजह नहीं देखता।'},
+  // SAD
+  {category:'Sad', title:'Dard', text:'कुछ दर्द ऐसे होते हैं जो बताए नहीं जाते।'},
+  {category:'Sad', title:'Judai', text:'जुदाई का आलम भी अजीब होता है,\nआंखों में आंसू और दिल में सब्र होता है।'},
+  {category:'Sad', title:'Tanhai', text:'तन्हाई अक्सर वही लोग महसूस करते हैं,\nजो भीड़ में भी अकेले होते हैं।'},
+  {category:'Sad', title:'Khamoshi', text:'खामोशी भी बहुत कुछ कह जाती है।'},
+  {category:'Sad', title:'Aansu', text:'आँसू वही समझता है,\nजिसने दर्द सहा हो।'},
+  // LIFE
+  {category:'Life', title:'Zindagi', text:'ज़िंदगी हर रोज़ एक नया सबक देती है।'},
+  {category:'Life', title:'Safar', text:'ज़िंदगी एक सफ़र है, जनाब,\nजो मुस्कुरा कर चल दिया वही आगे बढ़ा।'},
+  {category:'Life', title:'Waqt', text:'वक़्त सब सिखा देता है,\nबस गुजर जाने देना पड़ता है।'},
+  {category:'Life', title:'Hausla', text:'हौसला रखो,\nअंधेरा भी खत्म होगा।'},
+  {category:'Life', title:'Sach', text:'सच कड़वा होता है,\nपर मजबूत बनाता है।'},
+  // ATTITUDE
+  {category:'Attitude', title:'Andaaz', text:'हमारे अंदाज़ थोड़े अलग हैं,\nक्योंकि हम उम्मीदों से नहीं खुद से चलते हैं।'},
+  {category:'Attitude', title:'Style', text:'शोर मचाने से नाम नहीं बनता,\nकाम ऐसा करो कि खामोशी बोले।'},
+  {category:'Attitude', title:'Self', text:'खुद पर भरोसा रखो,\nलोग तो हालात देखकर बदल जाते हैं।'},
+  {category:'Attitude', title:'Level', text:'हम वही करते हैं जो सही लगता है।'},
+  {category:'Attitude', title:'Soch', text:'सोच बड़ी रखो,\nनाम अपने आप बन जाएगा।'},
+  // FRIENDSHIP
+  {category:'Friendship', title:'Dosti', text:'सच्ची दोस्ती वही है,\nजो बुरे वक्त में भी साथ दे।'},
+  {category:'Friendship', title:'Yaar', text:'यार वो नहीं जो साथ घूमे,\nयार वो है जो साथ खड़ा रहे।'},
+  {category:'Friendship', title:'Saath', text:'दोस्ती नाम है उस रिश्ते का,\nजिसमें कोई मतलब नहीं होता।'},
+  {category:'Friendship', title:'Bharosa', text:'भरोसा दोस्ती की जान है।'},
+  {category:'Friendship', title:'Rishta', text:'दोस्ती दिल से होती है,\nहिसाब किताब से नहीं।'}
+  // Add more shayari to reach 200+ here
+];
+
+const categories = ['All','Love','Sad','Life','Attitude','Friendship'];
+let currentCategory='All';
+
+function renderCategories(){
+  const container=document.getElementById('categories');
+  container.innerHTML='';
+  categories.forEach(cat=>{
+    const btn=document.createElement('button');
+    btn.className='category-btn'+(currentCategory===cat?' active':'');
+    btn.innerText=cat;
+    btn.onclick=()=>{currentCategory=cat; renderShayari(); renderCategories();};
+    container.appendChild(btn);
+  });
+}
+
+function renderShayari(){
+  const list=document.getElementById('shayariList');
+  list.innerHTML='';
+  const searchValue=document.getElementById('search').value.toLowerCase();
+  const filtered=shayari.filter(s=>(currentCategory==='All'||s.category===currentCategory)&&(s.text.toLowerCase().includes(searchValue)||s.title.toLowerCase().includes(searchValue)));
+  filtered.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='shayari-card';
+    const title=document.createElement('div');
+    title.className='shayari-title';
+    title.innerText=item.title;
+    const text=document.createElement('div');
+    text.innerText=item.text;
+    const btnDiv=document.createElement('div');
+    btnDiv.className='buttons';
+    const copyBtn=document.createElement('button');
+    copyBtn.innerText='Copy';
+    copyBtn.onclick=()=>{navigator.clipboard.writeText(item.text); alert('Shayari copied! ✨');};
+    const shareBtn=document.createElement('button');
+    shareBtn.innerText='Share';
+    shareBtn.onclick=()=>{if(navigator.share){navigator.share({text:item.text});}else{alert('Share not supported');}};
+    btnDiv.appendChild(copyBtn);
+    btnDiv.appendChild(shareBtn);
+    card.appendChild(title);
+    card.appendChild(text);
+    card.appendChild(btnDiv);
+    list.appendChild(card);
+  });
+}
+
+function filterShayari(){renderShayari();}
+
+renderCategories();
+renderShayari();
+</script></body>
+</html>
